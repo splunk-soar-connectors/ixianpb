@@ -58,7 +58,12 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -88,15 +93,24 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             if r.status_code == 404:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error: {r.text!s}"), None)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+                return RetVal(
+                    action_result.set_status(phantom.APP_ERROR, f"Error: {r.text!s}"), None
+                )
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         if r.status_code == 401:
             message = "Error from server. Status Code: {}. Reason: {}. Description: {}".format(
@@ -135,7 +149,17 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call_oauth2(self, endpoint, action_result, verify=True, headers=None, params=None, data=None, json=None, method="get"):
+    def _make_rest_call_oauth2(
+        self,
+        endpoint,
+        action_result,
+        verify=True,
+        headers=None,
+        params=None,
+        data=None,
+        json=None,
+        method="get",
+    ):
         """Function that makes the REST call to the app.
 
         :param endpoint: REST endpoint that needs to appended to the service address
@@ -155,17 +179,36 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
-            r = request_func(endpoint, json=json, data=data, headers=headers, verify=verify, params=params)
+            r = request_func(
+                endpoint, json=json, data=data, headers=headers, verify=verify, params=params
+            )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         self._res_headers = r.headers
         return self._process_response(r, action_result)
 
-    def _make_rest_call_helper_oauth2(self, action_result, endpoint, verify=True, headers=None, params=None, data=None, json=None, method="get"):
+    def _make_rest_call_helper_oauth2(
+        self,
+        action_result,
+        endpoint,
+        verify=True,
+        headers=None,
+        params=None,
+        data=None,
+        json=None,
+        method="get",
+    ):
         """Function that helps setting REST call to the app.
 
         :param endpoint: REST endpoint that needs to appended to the service address
@@ -182,7 +225,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
         path = endpoint.partition("?")[0]
         if any(segment in {".", ".."} for segment in path.split("/")):
-            return action_result.set_status(phantom.APP_ERROR, "Endpoint identifiers cannot be dot segments"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Endpoint identifiers cannot be dot segments"
+            ), None
 
         url = f"{self._base_url}{endpoint}"
         if headers is None:
@@ -192,10 +237,19 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             ret_val = self._get_token(action_result)
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), None
-        headers.update({"Authentication": self._oauth_access_token, "Content-Type": "application/json"})
+        headers.update(
+            {"Authentication": self._oauth_access_token, "Content-Type": "application/json"}
+        )
 
         ret_val, resp_json = self._make_rest_call_oauth2(
-            url, action_result, verify=verify, headers=headers, params=params, data=data, json=json, method=method
+            url,
+            action_result,
+            verify=verify,
+            headers=headers,
+            params=params,
+            data=data,
+            json=json,
+            method=method,
         )
 
         # If token is expired, generate a new token
@@ -209,7 +263,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
             headers.update({"Authentication": self._oauth_access_token})
 
-            ret_val, resp_json = self._make_rest_call_oauth2(url, action_result, verify, headers, params, data, json, method)
+            ret_val, resp_json = self._make_rest_call_oauth2(
+                url, action_result, verify, headers, params, data, json, method
+            )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
@@ -230,7 +286,11 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         headers = {"Authorization": token1}
 
         ret_val, _resp_json = self._make_rest_call_oauth2(
-            f"{self._base_url}{TOKEN_URL}", action_result, verify=self._verify, headers=headers, method="post"
+            f"{self._base_url}{TOKEN_URL}",
+            action_result,
+            verify=self._verify,
+            headers=headers,
+            method="post",
         )
 
         if phantom.is_fail(ret_val):
@@ -239,14 +299,20 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         self._oauth_access_token = self._res_headers.get("X-Auth-Token")
 
         if not self._oauth_access_token:
-            return action_result.set_status(phantom.APP_ERROR, "The authentication response did not contain an access token")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The authentication response did not contain an access token"
+            )
 
         try:
-            self._state["access_token"] = encryption_helper.encrypt(self._oauth_access_token, self.get_asset_id())
+            self._state["access_token"] = encryption_helper.encrypt(
+                self._oauth_access_token, self.get_asset_id()
+            )
         except Exception as e:
             self._oauth_access_token = None
             self._state.pop("access_token", None)
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to securely store the access token: {e!s}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to securely store the access token: {e!s}"
+            )
 
         self.save_state(self._state)
 
@@ -283,7 +349,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
     def fetch_filter_criteria(self, filter_id, action_result):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
-        ret_val, response = self._make_rest_call_helper_oauth2(action_result, endpoint, verify=self._verify)
+        ret_val, response = self._make_rest_call_helper_oauth2(
+            action_result, endpoint, verify=self._verify
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status(), None
@@ -347,7 +415,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 try:
                     mac_address_1 = json.loads(mac_address_1)
                 except Exception as e:
-                    return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                    )
 
                 ret_val = self.check_input(mac_address_1, "source_mac", action_result)
 
@@ -362,17 +432,25 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 try:
                     admin_type = json.loads(admin_type)
                 except Exception as e:
-                    return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                    )
 
                 if not isinstance(admin_type, list):
-                    return action_result.set_status(phantom.APP_ERROR, "Please provide administration input in a valid JSON format")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        "Please provide administration input in a valid JSON format",
+                    )
 
                 for item in admin_type:
                     data = {}
                     data["admin_type"] = item
                     mac_list.append(data)
             else:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide value in source_mac or administration parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide value in source_mac or administration parameter",
+                )
 
             if criteria_resp.get(type_map):
                 temp = criteria_resp.get(type_map)
@@ -395,7 +473,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 try:
                     mac_address_1 = json.loads(mac_address_1)
                 except Exception as e:
-                    return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                    )
 
                 ret_val = self.check_input(mac_address_1, "destination_mac", action_result)
 
@@ -411,15 +491,20 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                     admin_type = json.loads(admin_type)
                     destination_addr = json.loads(destination_addr)
                 except Exception as e:
-                    return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                    )
 
                 if not isinstance(admin_type, list) or not isinstance(destination_addr, list):
                     return action_result.set_status(
-                        phantom.APP_ERROR, "Please provide administration and destination_address input in a valid JSON format"
+                        phantom.APP_ERROR,
+                        "Please provide administration and destination_address input in a valid JSON format",
                     )
 
                 if len(admin_type) != len(destination_addr):
-                    return action_result.set_status(phantom.APP_ERROR, "Length of admin_type and destination_addr must be same")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, "Length of admin_type and destination_addr must be same"
+                    )
 
                 for i, j in enumerate(admin_type):
                     data = {}
@@ -428,7 +513,8 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                     mac_list.append(data)
             else:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please provide value in destination_mac or in adminstration and destination_addr parameter(s)"
+                    phantom.APP_ERROR,
+                    "Please provide value in destination_mac or in adminstration and destination_addr parameter(s)",
                 )
 
             if criteria_resp.get(type_map):
@@ -450,9 +536,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 try:
                     mac_address_1 = json.loads(mac_address_1)
                 except Exception as e:
-                    return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                    )
 
-                ret_val = self.check_input(mac_address_1, "source_or_destination_mac", action_result)
+                ret_val = self.check_input(
+                    mac_address_1, "source_or_destination_mac", action_result
+                )
 
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
@@ -463,7 +553,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                     mac_list.append(data)
 
             else:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide value in source_or_destination_mac parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Please provide value in source_or_destination_mac parameter"
+                )
 
             if criteria_resp.get(type_map):
                 temp = criteria_resp.get(type_map)
@@ -485,7 +577,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 mac_address_1 = json.loads(param.get("source_mac"))
                 mac_address_2 = json.loads(param.get("destination_mac"))
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                )
 
             ret_val = self.check_input(mac_address_1, "source_mac", action_result)
 
@@ -498,7 +592,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 return action_result.get_status()
 
             if len(mac_address_1) != len(mac_address_2):
-                return action_result.set_status(phantom.APP_ERROR, "Length of source_mac and destination_mac must be same")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Length of source_mac and destination_mac must be same"
+                )
 
             for i, j in enumerate(mac_address_1):
                 data = {}
@@ -524,7 +620,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, endpoint, verify=self._verify, params=params, headers=None, json=criteria, method="put"
+            action_result,
+            endpoint,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            json=criteria,
+            method="put",
         )
 
         if phantom.is_fail(ret_val):
@@ -533,7 +635,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         # Add the response into the data section
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Updated the MAC address criteria for the filter successfully")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Updated the MAC address criteria for the filter successfully"
+        )
 
     def _handle_update_port(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -547,7 +651,12 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         params = dict()
 
         params["allowTemporaryDataLoss"] = param.get("allow_temporary_data_loss", False)
-        port_list = ["layer4_dst_port", "layer4_src_port", "layer4_src_or_dst_port", "layer4_port_flow"]
+        port_list = [
+            "layer4_dst_port",
+            "layer4_src_port",
+            "layer4_src_or_dst_port",
+            "layer4_port_flow",
+        ]
 
         ret_val, criteria_resp = self.fetch_filter_criteria(filter_id, action_result)
         if phantom.is_fail(ret_val):
@@ -567,11 +676,16 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             port_1 = param.get(PORT_TYPE_MAP[criteria_type][1])
 
             if not port_1:
-                return action_result.set_status(phantom.APP_ERROR, f"Please provide value in {PORT_TYPE_MAP[criteria_type][1]} parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Please provide value in {PORT_TYPE_MAP[criteria_type][1]} parameter",
+                )
             try:
                 port_1 = json.loads(port_1)
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                )
 
             ret_val = self.check_input(port_1, PORT_TYPE_MAP[criteria_type][1], action_result)
 
@@ -595,7 +709,10 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             criteria_resp.update(port_dict)
 
         elif not param.get("source_port") or not param.get("destination_port"):
-            return action_result.set_status(phantom.APP_ERROR, "Please provide both the source_port and the destination_port parameters values")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide both the source_port and the destination_port parameters values",
+            )
 
         else:
             flow_type = PORT_TYPE_MAP[criteria_type][1]
@@ -606,7 +723,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 port_1 = json.loads(param.get("source_port"))
                 port_2 = json.loads(param.get("destination_port"))
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                )
 
             ret_val = self.check_input(port_1, "source_port", action_result)
 
@@ -619,7 +738,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 return action_result.get_status()
 
             if len(port_1) != len(port_2):
-                return action_result.set_status(phantom.APP_ERROR, "Length of source and destination must be same")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Length of source and destination must be same"
+                )
 
             for i, j in enumerate(port_1):
                 data = {}
@@ -645,7 +766,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, endpoint, verify=self._verify, params=params, headers=None, json=criteria, method="put"
+            action_result,
+            endpoint,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            json=criteria,
+            method="put",
         )
 
         if phantom.is_fail(ret_val):
@@ -654,7 +781,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         # Add the response into the data section
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Updated the port criteria for the filter successfully")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Updated the port criteria for the filter successfully"
+        )
 
     def _handle_update_ip(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -688,12 +817,17 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             ip_address_1 = param.get(IP_TYPE_MAP[criteria_type][1])
 
             if not ip_address_1:
-                return action_result.set_status(phantom.APP_ERROR, f"Please provide value in {IP_TYPE_MAP[criteria_type][1]} parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Please provide value in {IP_TYPE_MAP[criteria_type][1]} parameter",
+                )
 
             try:
                 ip_address_1 = json.loads(ip_address_1)
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                )
 
             ret_val = self.check_input(ip_address_1, IP_TYPE_MAP[criteria_type][1], action_result)
 
@@ -717,7 +851,10 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             criteria_resp.update(ip_add_dict)
 
         elif not param.get("source_ip") or not param.get("destination_ip"):
-            return action_result.set_status(phantom.APP_ERROR, "Please provide value in both source_id and destination_id parameters")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide value in both source_id and destination_id parameters",
+            )
 
         else:
             flow_type = IP_TYPE_MAP[criteria_type][1]
@@ -728,7 +865,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 ip_address_1 = json.loads(param.get("source_ip"))
                 ip_address_2 = json.loads(param.get("destination_ip"))
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
+                )
 
             ret_val = self.check_input(ip_address_1, "source_ip", action_result)
 
@@ -741,7 +880,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 return action_result.get_status()
 
             if len(ip_address_1) != len(ip_address_2):
-                return action_result.set_status(phantom.APP_ERROR, "Length of source and destination must be same")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Length of source and destination must be same"
+                )
 
             for i, j in enumerate(ip_address_1):
                 data = {}
@@ -767,7 +908,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, endpoint, verify=self._verify, params=params, headers=None, json=criteria, method="put"
+            action_result,
+            endpoint,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            json=criteria,
+            method="put",
         )
 
         if phantom.is_fail(ret_val):
@@ -776,7 +923,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         # Add the response into the data section
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Updated the IP address criteria for the filter successfully")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Updated the IP address criteria for the filter successfully"
+        )
 
     def _handle_update_operator(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -799,7 +948,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, endpoint, verify=self._verify, params=params, headers=None, json=criteria, method="put"
+            action_result,
+            endpoint,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            json=criteria,
+            method="put",
         )
 
         if phantom.is_fail(ret_val):
@@ -825,7 +980,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, endpoint, verify=self._verify, params=params, headers=None, json=data, method="put"
+            action_result,
+            endpoint,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            json=data,
+            method="put",
         )
 
         if phantom.is_fail(ret_val):
@@ -857,7 +1018,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, endpoint, verify=self._verify, params=params, headers=None, json=data, method="put"
+            action_result,
+            endpoint,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            json=data,
+            method="put",
         )
 
         if phantom.is_fail(ret_val):
@@ -866,7 +1033,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         # Add the response into the data section
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Filter VLAN replacement settings updated successfully")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Filter VLAN replacement settings updated successfully"
+        )
 
     def _handle_delete_filter(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -885,7 +1054,12 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
         # make rest call
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, endpoint, verify=self._verify, params=params, headers=None, method="delete"
+            action_result,
+            endpoint,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            method="delete",
         )
 
         if phantom.is_fail(ret_val):
@@ -919,7 +1093,13 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, IXIA_GET_FILTERS_ENDPOINT, verify=self._verify, params=params, headers=None, json=data, method="post"
+            action_result,
+            IXIA_GET_FILTERS_ENDPOINT,
+            verify=self._verify,
+            params=params,
+            headers=None,
+            json=data,
+            method="post",
         )
 
         if phantom.is_fail(ret_val):
@@ -941,7 +1121,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
         endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id_or_name), safe='')}"
 
-        ret_val, response = self._make_rest_call_helper_oauth2(action_result, endpoint, verify=self._verify, params=params)
+        ret_val, response = self._make_rest_call_helper_oauth2(
+            action_result, endpoint, verify=self._verify, params=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -953,7 +1135,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         resp_port_grp_dict = dict()
 
         if src_port_grp_list or dst_port_grp_list:
-            ret_val, resp = self._make_rest_call_helper_oauth2(action_result, "/api/port_groups", verify=self._verify, params=params)
+            ret_val, resp = self._make_rest_call_helper_oauth2(
+                action_result, "/api/port_groups", verify=self._verify, params=params
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -985,7 +1169,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             response["port_group_list"] = group_dict
 
         if src_port_list or dst_port_list:
-            ret_val, resp = self._make_rest_call_helper_oauth2(action_result, "/api/ports", verify=self._verify, params=params)
+            ret_val, resp = self._make_rest_call_helper_oauth2(
+                action_result, "/api/ports", verify=self._verify, params=params
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -1017,7 +1203,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved filter information")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved filter information"
+        )
 
     def _handle_list_filters(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -1028,7 +1216,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         params = dict()
         params["allowTemporaryDataLoss"] = param.get("allow_temporary_data_loss", False)
 
-        ret_val, response = self._make_rest_call_helper_oauth2(action_result, IXIA_GET_FILTERS_ENDPOINT, verify=self._verify, params=params)
+        ret_val, response = self._make_rest_call_helper_oauth2(
+            action_result, IXIA_GET_FILTERS_ENDPOINT, verify=self._verify, params=params
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1048,12 +1238,16 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # make rest call
-        ret_val, _response = self._make_rest_call_helper_oauth2(action_result, IXIA_RESTART_ENDPOINT, verify=self._verify, method="post")
+        ret_val, _response = self._make_rest_call_helper_oauth2(
+            action_result, IXIA_RESTART_ENDPOINT, verify=self._verify, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        return action_result.set_status(phantom.APP_SUCCESS, "System restart request sent successfully")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "System restart request sent successfully"
+        )
 
     def handle_action(self, param):
         self.debug_print("action_id", self.get_action_identifier())
@@ -1105,7 +1299,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         encrypted_token = self._state.get("access_token")
         if encrypted_token:
             try:
-                self._oauth_access_token = encryption_helper.decrypt(encrypted_token, self.get_asset_id())
+                self._oauth_access_token = encryption_helper.decrypt(
+                    encrypted_token, self.get_asset_id()
+                )
             except Exception as e:
                 # Discard legacy cleartext and invalid encrypted state. A fresh token
                 # will be requested when the connector next makes an API call.
@@ -1133,7 +1329,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
