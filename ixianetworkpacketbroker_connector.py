@@ -29,7 +29,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from ixianetworkpacketbroker_consts import *
+import ixianetworkpacketbroker_consts as consts
 
 
 class RetVal(tuple):
@@ -286,7 +286,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         headers = {"Authorization": token1}
 
         ret_val, _resp_json = self._make_rest_call_oauth2(
-            f"{self._base_url}{TOKEN_URL}",
+            f"{self._base_url}{consts.TOKEN_URL}",
             action_result,
             verify=self._verify,
             headers=headers,
@@ -336,7 +336,11 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             return action_result.get_status()
         # make rest call
         ret_val, _response = self._make_rest_call_helper_oauth2(
-            action_result, IXIA_GET_FILTERS_ENDPOINT, verify=self._verify, params=None, headers=None
+            action_result,
+            consts.IXIA_GET_FILTERS_ENDPOINT,
+            verify=self._verify,
+            params=None,
+            headers=None,
         )
 
         if phantom.is_fail(ret_val):
@@ -347,7 +351,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def fetch_filter_criteria(self, filter_id, action_result):
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result, endpoint, verify=self._verify
@@ -404,7 +408,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 except:
                     pass
 
-        type_map = MAC_TYPE_MAP[criteria_type][0]
+        type_map = consts.MAC_TYPE_MAP[criteria_type][0]
 
         if type_map == "mac_src":
             mac_list = list()
@@ -569,7 +573,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             criteria_resp.update(mac_add_dict)
 
         else:
-            flow_type = MAC_TYPE_MAP[criteria_type][1]
+            flow_type = consts.MAC_TYPE_MAP[criteria_type][1]
             flow = dict()
             address_set = list()
             flow_list = list()
@@ -617,7 +621,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             criteria_resp.update({"mac_flow": flow_list})
 
         criteria["criteria"] = criteria_resp
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
@@ -669,16 +673,16 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 except:
                     pass
 
-        type_map = PORT_TYPE_MAP[criteria_type][0]
+        type_map = consts.PORT_TYPE_MAP[criteria_type][0]
 
         if type_map != "layer4_port_flow":
             port_list = list()
-            port_1 = param.get(PORT_TYPE_MAP[criteria_type][1])
+            port_1 = param.get(consts.PORT_TYPE_MAP[criteria_type][1])
 
             if not port_1:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    f"Please provide value in {PORT_TYPE_MAP[criteria_type][1]} parameter",
+                    f"Please provide value in {consts.PORT_TYPE_MAP[criteria_type][1]} parameter",
                 )
             try:
                 port_1 = json.loads(port_1)
@@ -687,7 +691,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                     phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
                 )
 
-            ret_val = self.check_input(port_1, PORT_TYPE_MAP[criteria_type][1], action_result)
+            ret_val = self.check_input(
+                port_1, consts.PORT_TYPE_MAP[criteria_type][1], action_result
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -715,7 +721,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             )
 
         else:
-            flow_type = PORT_TYPE_MAP[criteria_type][1]
+            flow_type = consts.PORT_TYPE_MAP[criteria_type][1]
             flow = dict()
             port_set = list()
             flow_list = list()
@@ -763,7 +769,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             criteria_resp.update({"layer4_port_flow": flow_list})
 
         criteria["criteria"] = criteria_resp
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
@@ -810,16 +816,16 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                 except:
                     pass
 
-        type_map = IP_TYPE_MAP[criteria_type][0]
+        type_map = consts.IP_TYPE_MAP[criteria_type][0]
 
         if type_map != "ipv4_flow":
             ip_list = list()
-            ip_address_1 = param.get(IP_TYPE_MAP[criteria_type][1])
+            ip_address_1 = param.get(consts.IP_TYPE_MAP[criteria_type][1])
 
             if not ip_address_1:
                 return action_result.set_status(
                     phantom.APP_ERROR,
-                    f"Please provide value in {IP_TYPE_MAP[criteria_type][1]} parameter",
+                    f"Please provide value in {consts.IP_TYPE_MAP[criteria_type][1]} parameter",
                 )
 
             try:
@@ -829,7 +835,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
                     phantom.APP_ERROR, f"Error while parsing the JSON. Error: {e!s}"
                 )
 
-            ret_val = self.check_input(ip_address_1, IP_TYPE_MAP[criteria_type][1], action_result)
+            ret_val = self.check_input(
+                ip_address_1, consts.IP_TYPE_MAP[criteria_type][1], action_result
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -857,7 +865,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             )
 
         else:
-            flow_type = IP_TYPE_MAP[criteria_type][1]
+            flow_type = consts.IP_TYPE_MAP[criteria_type][1]
             flow = dict()
             address_set = list()
             flow_list = list()
@@ -905,7 +913,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             criteria_resp.update({"ipv4_flow": flow_list})
 
         criteria["criteria"] = criteria_resp
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
@@ -945,7 +953,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         criteria_resp.update({"logical_operation": operator})
 
         criteria["criteria"] = criteria_resp
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
@@ -975,9 +983,9 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         data = dict()
 
         params["allowTemporaryDataLoss"] = param.get("allow_temporary_data_loss", False)
-        data["mode"] = MODE_MAP.get(mode, "")
+        data["mode"] = consts.MODE_MAP.get(mode, "")
 
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
@@ -1015,7 +1023,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
         data["vlan_replace_setting"] = vlan_setting
 
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
@@ -1051,7 +1059,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         params = {}
         params["allowTemporaryDataLoss"] = param.get("allow_temporary_data_loss", False)
 
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id), safe='')}"
         # make rest call
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
@@ -1094,7 +1102,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         # make rest call
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result,
-            IXIA_GET_FILTERS_ENDPOINT,
+            consts.IXIA_GET_FILTERS_ENDPOINT,
             verify=self._verify,
             params=params,
             headers=None,
@@ -1119,7 +1127,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         params = dict()
         params["allowTemporaryDataLoss"] = param.get("allow_temporary_data_loss", False)
 
-        endpoint = f"{IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id_or_name), safe='')}"
+        endpoint = f"{consts.IXIA_GET_FILTERS_ENDPOINT}/{quote(str(filter_id_or_name), safe='')}"
 
         ret_val, response = self._make_rest_call_helper_oauth2(
             action_result, endpoint, verify=self._verify, params=params
@@ -1217,7 +1225,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
         params["allowTemporaryDataLoss"] = param.get("allow_temporary_data_loss", False)
 
         ret_val, response = self._make_rest_call_helper_oauth2(
-            action_result, IXIA_GET_FILTERS_ENDPOINT, verify=self._verify, params=params
+            action_result, consts.IXIA_GET_FILTERS_ENDPOINT, verify=self._verify, params=params
         )
 
         if phantom.is_fail(ret_val):
@@ -1239,7 +1247,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
 
         # make rest call
         ret_val, _response = self._make_rest_call_helper_oauth2(
-            action_result, IXIA_RESTART_ENDPOINT, verify=self._verify, method="post"
+            action_result, consts.IXIA_RESTART_ENDPOINT, verify=self._verify, method="post"
         )
 
         if phantom.is_fail(ret_val):
