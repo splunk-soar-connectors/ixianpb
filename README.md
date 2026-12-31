@@ -1,7 +1,7 @@
 # Ixia Network Packet Broker
 
 Publisher: Splunk Community <br>
-Connector Version: 3.0.3 <br>
+Connector Version: 3.0.4 <br>
 Product Vendor: Ixia <br>
 Product Name: Network Packet Broker <br>
 Minimum Product Version: 7.0.0
