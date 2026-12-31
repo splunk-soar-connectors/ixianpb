@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 3.0.3 <br>
 Product Vendor: Ixia <br>
 Product Name: Network Packet Broker <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This ixia NPB App supports a variety of actions on the network packet broker platform. This App has been tested with Vision One
 
