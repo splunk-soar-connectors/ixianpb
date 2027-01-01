@@ -78,7 +78,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -405,7 +405,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             for item in mac_list:
                 try:
                     del criteria_resp[item]
-                except:
+                except BaseException:
                     pass
 
         type_map = consts.MAC_TYPE_MAP[criteria_type][0]
@@ -670,7 +670,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             for item in port_list:
                 try:
                     del criteria_resp[item]
-                except:
+                except BaseException:
                     pass
 
         type_map = consts.PORT_TYPE_MAP[criteria_type][0]
@@ -813,7 +813,7 @@ class IxiaNetworkPacketBrokerConnector(BaseConnector):
             for item in ipv4_list:
                 try:
                     del criteria_resp[item]
-                except:
+                except BaseException:
                     pass
 
         type_map = consts.IP_TYPE_MAP[criteria_type][0]
