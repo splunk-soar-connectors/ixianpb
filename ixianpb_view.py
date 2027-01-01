@@ -1,4 +1,4 @@
-# File: ixianpb_view.py
+# This source file is ixianpb_view.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #

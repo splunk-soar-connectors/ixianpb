@@ -1,4 +1,4 @@
-# File: ixianetworkpacketbroker_consts.py
+# This source file is ixianetworkpacketbroker_consts.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #

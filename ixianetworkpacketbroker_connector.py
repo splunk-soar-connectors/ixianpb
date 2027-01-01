@@ -1,4 +1,4 @@
-# File: ixianetworkpacketbroker_connector.py
+# This source file is ixianetworkpacketbroker_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
@@ -23,7 +23,6 @@ import encryption_helper
 import phantom.app as phantom
 
 # Usage of the consts file is recommended
-# from ixianetworkpacketbroker_consts import *
 import requests
 from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
